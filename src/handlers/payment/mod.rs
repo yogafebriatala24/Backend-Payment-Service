@@ -21,7 +21,7 @@ pub async fn create_payment_handler(
     Json(request): Json<CreatePaymentRequest>,
 ) -> Result<impl IntoResponse, AppError> {
     let new_payment = NewPayment {
-        user_id: claims.sub, // User ID from authenticated claims
+        user_id: claims.sub,
         amount: request.amount,
         currency: request.currency,
     };
@@ -37,7 +37,6 @@ pub async fn get_user_payments_handler(
     Extension(claims): Extension<Claims>,
     Path(user_id): Path<String>,
 ) -> Result<impl IntoResponse, AppError> {
-    // Ensure the requested user_id matches the authenticated user's ID
     if claims.sub != user_id {
         return Err(AppError::InvalidCredentials);
     }
@@ -52,7 +51,6 @@ pub async fn get_all_payments_handler(
     State(app_state): State<AppState>,
     Extension(claims): Extension<Claims>,
 ) -> Result<impl IntoResponse, AppError> {
-    // Ensure the authenticated user is an admin
     if claims.role != UserRole::Admin {
         return Err(AppError::InvalidCredentials);
     }
